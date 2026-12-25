@@ -64,6 +64,6 @@ escolha = cf.menu("O que fazer?", ["Consultar", ("Sair", "fecha o programa")])
 ## Testes
 
 ```shell
-python -m pip install pytest
+python -m pip install pytest pywinpty   # pywinpty só no Windows
 python -m pytest -q tests
 ```
