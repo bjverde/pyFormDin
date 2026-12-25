@@ -1,15 +1,28 @@
 import os
+import re
 
+from rich import box
+from rich.align import Align
 from rich.console import Console
 from rich.panel import Panel
+from rich.progress import Progress, SpinnerColumn, TextColumn, TimeElapsedColumn
 from rich.rule import Rule
-from rich.align import Align
+from rich.table import Table
 from rich.text import Text
+
+from .console_menu import ConsoleMenu
+from .number_helper import NumberHelper
+
+# Texto que é só um número formatado, com sinal, moeda ou % opcionais: "-1.234,56", "R$ 10,00", "0,38%"
+NUMERO = re.compile(r"^(US\$|R\$|\$)?\s*[+-]?\s*[\d.,]*\d\s*%?$")
+# Largura mínima do terminal para mostrar quadros lado a lado
+LARGURA_LADO_A_LADO = 80
 
 class ConsoleFormatter:
     def __init__(self):
         self.console = Console()
         self.orange_btc = "\033[38;2;255;165;0m"
+        self.number_helper = NumberHelper()
 
     def clear(self):
         import os
@@ -18,16 +31,22 @@ class ConsoleFormatter:
         else:
             os.system("clear")
 
-    def print_banner(self, versao, description, autor, link):
+    def print_banner(self, versao, description, autor, link, nome="pyDefi"):
+        """
+        Exibe o cabeçalho completo do programa.
+
+        Args:
+            nome (str, optional): Nome do programa. O padrão "pyDefi" existe só para não mudar quem já usa.
+        """
         content = Text()
-        content.append(f"pyDefi v{versao}\n", style="bold cyan")
+        content.append(f"{nome} v{versao}\n", style="bold cyan")
         content.append(f"{description}\n", style="yellow")
         content.append(f"Autor: {autor}\n", style="green")
         content.append(f"Link: {link}", style="green")
 
         panel = Panel(
             Align.center(content),
-            title="[bold magenta]pyDefi[/]",
+            title=Text(nome, style="bold magenta"),
             border_style="bright_blue",
             padding=(1, 2)
         )
@@ -82,3 +101,141 @@ class ConsoleFormatter:
 
     def print_error(self, msg, showIcon=True):
         self.print_msg(msg, "bold red", "❌", showIcon)
+
+    def print_title(self, nome, detalhe="", versao=None):
+        """
+        Exibe um cabeçalho de uma linha.
+
+        Exemplo: print_title("Meu Programa", "relatório de vendas", versao="1.0")
+        """
+        linha = Text(str(nome), style="bold cyan")
+        if versao:
+            linha.append(f" v{versao}", style="not bold default dim")
+        if detalhe:
+            linha.append(f"  {detalhe}", style="not bold default")
+        self.console.print(linha)
+        self.console.print()
+
+    def signed(self, valor, casas=2, sufixo=""):
+        """
+        Formata um número com sinal: verde se positivo, vermelho se negativo.
+        O retorno pode ir em print_table, print_panel ou console.print.
+
+        Exemplo: signed(-1234.5) mostra -1.234,50 em vermelho
+        """
+        texto = self.number_helper.format_number_default(valor, casas=casas)
+        if not any(c in "123456789" for c in texto):
+            return Text(texto.lstrip("-") + sufixo)  # zero, ou que arredonda para zero
+        if valor > 0:
+            return Text(f"+{texto}{sufixo}", style="bold green")
+        return Text(f"{texto}{sufixo}", style="bold red")
+
+    def _celula(self, valor):
+        """Converte um valor em texto. Números seguem o formato brasileiro: 1234.5 vira 1.234,50."""
+        if isinstance(valor, Text):
+            return valor
+        if valor is None:
+            return Text("-")
+        if isinstance(valor, bool):
+            return Text("sim" if valor else "não")
+        if isinstance(valor, int):
+            return Text(self.number_helper.format_number_default(valor, casas=0))
+        if isinstance(valor, float):
+            return Text(self.number_helper.format_number_default(valor))
+        return Text(str(valor))
+
+    def print_table(self, colunas, linhas, titulo=None):
+        """
+        Exibe uma tabela. Colunas só com números ficam alinhadas à direita.
+
+        Args:
+            colunas (list): Nomes das colunas.
+            linhas (list): Lista de linhas; cada linha é uma lista com um valor por coluna.
+            titulo (str, optional): Título acima da tabela.
+
+        Exemplo: print_table(["Produto", "Preço"], [["Café", 18.9], ["Pão", 7.5]])
+        """
+        celulas = []
+        for linha in linhas:
+            linha = [self._celula(valor) for valor in linha]
+            if len(linha) != len(colunas):
+                raise ValueError(f"A linha tem {len(linha)} valores, mas a tabela tem {len(colunas)} colunas.")
+            celulas.append(linha)
+
+        tabela = Table(title=Text(titulo, style="bold") if titulo else None, title_justify="left",
+                       box=box.SIMPLE_HEAD, header_style="bold cyan")
+        for i, nome in enumerate(colunas):
+            valores = [linha[i].plain for linha in celulas if linha[i].plain not in ("", "-")]
+            numerica = bool(valores) and all(NUMERO.match(valor) for valor in valores)
+            tabela.add_column(Text(str(nome)), justify="right" if numerica else "left")
+        for linha in celulas:
+            tabela.add_row(*linha)
+        self.console.print(tabela)
+
+    def _quadro(self, titulo, dados, style):
+        grade = Table.grid(padding=(0, 2), expand=True)
+        grade.add_column(style="dim")
+        grade.add_column(justify="right")
+        for campo, valor in dados.items():
+            grade.add_row(Text(str(campo)), self._celula(valor))
+        return Panel(grade, title=Text(str(titulo)), title_align="left", border_style=style, padding=(0, 1))
+
+    def print_panel(self, titulo, dados, style="bright_blue"):
+        """
+        Exibe um quadro com campos e valores.
+
+        Args:
+            titulo (str): Título do quadro.
+            dados (dict): Campos e valores, na ordem em que aparecem.
+            style (str, optional): Cor da borda.
+
+        Exemplo: print_panel("Pedido", {"Cliente": "Ana", "Total": 59.9})
+        """
+        self.console.print(self._quadro(titulo, dados, style))
+
+    def print_panels(self, *quadros):
+        """
+        Exibe quadros lado a lado ou, em terminal estreito, um embaixo do outro.
+
+        Args:
+            quadros: Um (titulo, dados) ou (titulo, dados, style) para cada quadro.
+
+        Exemplo: print_panels(("Compra", {"Total": 10.0}), ("Venda", {"Total": 12.0}, "green"))
+        """
+        paineis = [self._quadro(q[0], q[1], q[2] if len(q) > 2 else "bright_blue") for q in quadros]
+        if self.console.width < LARGURA_LADO_A_LADO:
+            for painel in paineis:
+                self.console.print(painel)
+            return
+        grade = Table.grid(expand=True, padding=(0, 1))
+        for _ in paineis:
+            grade.add_column(ratio=1)
+        grade.add_row(*paineis)
+        self.console.print(grade)
+
+    def loading(self, msg):
+        """
+        Mostra uma animação com o tempo decorrido enquanto o bloco roda e a apaga no final.
+        Se a saída não for um terminal, não mostra nada.
+
+        Exemplo:
+            with console_formatter.loading("Consultando..."):
+                consulta_demorada()
+        """
+        progresso = Progress(SpinnerColumn(), TextColumn("{task.description}", markup=False), TimeElapsedColumn(),
+                             console=self.console, transient=True, disable=not self.console.is_terminal)
+        progresso.add_task(msg, total=None)
+        return progresso
+
+    def menu(self, pergunta, opcoes):
+        """
+        Mostra um menu e devolve a posição da opção escolhida, a partir de 0, ou None se a pessoa sair.
+        Escolha com as setas ou com o número; Enter confirma e Esc sai.
+
+        Args:
+            pergunta (str): Texto acima das opções.
+            opcoes (list): Textos ou pares (texto, descrição).
+
+        Exemplo: menu("O que fazer?", ["Consultar", ("Sair", "fecha o programa")])
+        """
+        return ConsoleMenu(self.console).escolher(pergunta, opcoes)
