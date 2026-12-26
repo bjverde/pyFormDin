@@ -251,15 +251,16 @@ class ConsoleFormatter:
         """
         Paginador(self.console).mostrar(linhas, titulo)
 
-    def menu(self, pergunta, opcoes):
+    def menu(self, pergunta, opcoes, esc="sair"):
         """
         Mostra um menu e devolve a posição da opção escolhida, a partir de 0, ou None se a pessoa sair.
-        Escolha com as setas ou com o número; Enter confirma e Esc sai.
+        Escolha com as setas ou com o número; Enter confirma e Esc sai (ou volta, se esc="voltar").
 
         Args:
             pergunta (str): Texto acima das opções.
             opcoes (list): Textos ou pares (texto, descrição).
+            esc (str, optional): Texto da tecla Esc na legenda. Use "voltar" em submenus. Default: "sair".
 
         Exemplo: menu("O que fazer?", ["Consultar", ("Sair", "fecha o programa")])
         """
-        return ConsoleMenu(self.console).escolher(pergunta, opcoes)
+        return ConsoleMenu(self.console).escolher(pergunta, opcoes, esc)
