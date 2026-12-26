@@ -55,6 +55,13 @@ def test_paginar_fora_do_terminal_imprime_tudo():
     assert "linha 0" in saida_texto and "linha 29" in saida_texto
 
 
+def test_tela_do_paginador_monta_sem_erro():
+    pag = importar("console_pagina")
+    cf = novo()
+    tela = pag.Paginador(cf.console)._desenhar([f"linha {i}" for i in range(20)], 5, 4, "Tags")
+    assert "linha 5" in tela.plain and "linha 8" in tela.plain and "Linhas 6-9 de 20" in tela.plain
+
+
 def test_janela_nao_passa_do_fim_nem_do_inicio():
     pag = importar("console_pagina")
     linhas = list(range(10))
