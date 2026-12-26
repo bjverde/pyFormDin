@@ -79,16 +79,15 @@ class ConsoleFormatter:
         Exibe uma linha horizontal antes da mensagem usando Rule.
         """
         icon = icon if showIcon else ""
-        console = Console()
-        console.print(Rule())  # Linha simples
+        self.console.print(Rule())  # Linha simples
         if isinstance(msg, (list, tuple)):
             for linha in msg:
                 content = Text(f"{icon}  {linha}", style=styleText, justify="left")
-                console.print(content)
+                self.console.print(content)
         else:
             content = Text(f"{icon}  {msg}", style=styleText, justify="left")
-            console.print(content)
-        print()
+            self.console.print(content)
+        self.console.print()
 
     def print_ok(self, msg, showIcon=True):
         self.print_msg(msg, "bold green", "✅", showIcon)
