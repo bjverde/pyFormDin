@@ -32,6 +32,11 @@ def test_banner_exige_nome():
         novo().print_banner("1.0", "Descrição", "Autor", "link")
 
 
+def test_estilizado_mantem_texto_e_estilo():
+    r = novo().estilizado("sem dívida", "bold red")
+    assert (r.plain, str(r.style)) == ("sem dívida", "bold red")
+
+
 def test_titulo_em_uma_linha():
     cf = novo()
     cf.print_title("Programa", "detalhe", versao="2.0")
