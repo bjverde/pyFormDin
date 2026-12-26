@@ -48,6 +48,21 @@ def test_mensagens_usam_o_console_da_instancia():
     assert "Falhou" in saida_texto and "Info" in saida_texto
 
 
+def test_paginar_fora_do_terminal_imprime_tudo():
+    cf = novo()
+    cf.paginar([f"linha {i}" for i in range(30)], titulo="Tags")
+    saida_texto = saida(cf)
+    assert "linha 0" in saida_texto and "linha 29" in saida_texto
+
+
+def test_janela_nao_passa_do_fim_nem_do_inicio():
+    pag = importar("console_pagina")
+    linhas = list(range(10))
+    assert pag.janela(linhas, -5, 4) == (0, [0, 1, 2, 3])
+    assert pag.janela(linhas, 8, 4) == (6, [6, 7, 8, 9])
+    assert pag.janela(linhas, 3, 4) == (3, [3, 4, 5, 6])
+
+
 def test_titulo_em_uma_linha():
     cf = novo()
     cf.print_title("Programa", "detalhe", versao="2.0")

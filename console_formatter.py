@@ -11,6 +11,7 @@ from rich.table import Table
 from rich.text import Text
 
 from .console_menu import ConsoleMenu
+from .console_pagina import Paginador
 from .number_helper import NumberHelper
 
 # Texto que é só um número formatado, com sinal, moeda ou % opcionais: "-1.234,56", "R$ 10,00", "0,38%"
@@ -234,6 +235,21 @@ class ConsoleFormatter:
                              console=self.console, transient=True, disable=not self.console.is_terminal)
         progresso.add_task(msg, total=None)
         return progresso
+
+    def paginar(self, linhas, titulo=None):
+        """
+        Mostra um texto longo página a página, sem rolar o terminal.
+        No terminal: setas movem uma linha, Espaço/PgDn avançam uma página, PgUp/b voltam, q sai.
+        Fora do terminal (ex.: saída para arquivo), imprime todas as linhas de uma vez.
+
+        Args:
+            linhas (list of str): Linhas do texto.
+            titulo (str, optional): Texto em negrito acima da página.
+
+        Exemplo:
+            cf.paginar(["linha 1", "linha 2"], titulo="Tags")
+        """
+        Paginador(self.console).mostrar(linhas, titulo)
 
     def menu(self, pergunta, opcoes):
         """
