@@ -50,10 +50,10 @@ class Paginador:
 
     def _desenhar(self, linhas, inicio, altura, titulo):
         inicio, visiveis = janela(linhas, inicio, altura)
-        tela = Text()
+        tela = Text(justify="left")
         if titulo:
             tela.append(f"{titulo}\n", style="bold")
-        tela.append("\n".join(visiveis) + "\n", justify="left")
+        tela.append("\n".join(visiveis) + "\n")
         fim = inicio + len(visiveis)
         tela.append(f"Linhas {inicio + 1 if visiveis else 0}-{fim} de {len(linhas)}   "
                     "setas: uma linha   Espaço/PgDn: próxima página   PgUp/b: página anterior   q: sair",
