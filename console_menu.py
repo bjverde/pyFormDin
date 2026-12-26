@@ -13,12 +13,13 @@ except ImportError:
     import tty
 
 CIMA, BAIXO, ENTER, ESC = "cima", "baixo", "enter", "esc"
+PGUP, PGDN = "pgup", "pgdn"
 
 
 def _ler_tecla_windows():
     tecla = msvcrt.getwch()
     if tecla in ("\x00", "\xe0"):  # teclas especiais chegam em dois códigos
-        return {"H": CIMA, "P": BAIXO}.get(msvcrt.getwch())
+        return {"H": CIMA, "P": BAIXO, "I": PGUP, "Q": PGDN}.get(msvcrt.getwch())
     if tecla == "\x03":
         raise KeyboardInterrupt
     return {"\r": ENTER, "\x1b": ESC}.get(tecla, tecla)
@@ -36,7 +37,8 @@ def _ler_tecla_unix():
             # As setas chegam como Esc e mais dois códigos; Esc sozinho não tem continuação.
             if not select.select([fd], [], [], 0.05)[0]:
                 return ESC
-            return {b"[A": CIMA, b"OA": CIMA, b"[B": BAIXO, b"OB": BAIXO}.get(os.read(fd, 2))
+            return {b"[A": CIMA, b"OA": CIMA, b"[B": BAIXO, b"OB": BAIXO,
+                    b"[5~": PGUP, b"[6~": PGDN}.get(os.read(fd, 3))
         return ENTER if tecla in (b"\r", b"\n") else tecla.decode("ascii", "ignore")
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, antes)
