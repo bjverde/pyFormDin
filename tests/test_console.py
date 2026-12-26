@@ -70,6 +70,13 @@ def test_janela_nao_passa_do_fim_nem_do_inicio():
     assert pag.janela(linhas, 3, 4) == (3, [3, 4, 5, 6])
 
 
+def test_legenda_do_menu_mostra_voltar_nos_submenus():
+    cf = novo()
+    tela = menu.ConsoleMenu(cf.console)._desenhar("Pergunta", [("Um", ""), ("Dois", "")], 0, "voltar")
+    assert "Esc: voltar" in tela.plain
+    assert "Esc: sair" in menu.ConsoleMenu(cf.console)._desenhar("Pergunta", [("Um", "")], 0).plain
+
+
 def test_titulo_em_uma_linha():
     cf = novo()
     cf.print_title("Programa", "detalhe", versao="2.0")

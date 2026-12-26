@@ -53,27 +53,27 @@ class ConsoleMenu:
     def __init__(self, console):
         self.console = console
 
-    def escolher(self, pergunta, opcoes):
+    def escolher(self, pergunta, opcoes, esc="sair"):
         opcoes = [(o, "") if isinstance(o, str) else tuple(o) for o in opcoes]
         if not opcoes:
             raise ValueError("O menu precisa de pelo menos uma opção.")
         if self.console.is_terminal and sys.stdin.isatty():
-            return self._com_setas(pergunta, opcoes)
+            return self._com_setas(pergunta, opcoes, esc)
         return self._com_numero(pergunta, opcoes)
 
-    def _desenhar(self, pergunta, opcoes, atual):
+    def _desenhar(self, pergunta, opcoes, atual, esc="sair"):
         largura = max(len(texto) for texto, _ in opcoes) + 3
         tela = Text(f"{pergunta}\n\n", style="bold")
         for i, (texto, descricao) in enumerate(opcoes):
             tela.append(f"  {'>' if i == atual else ' '} {i + 1}. {texto.ljust(largura)}",
                         style="cyan" if i == atual else "not bold default")
             tela.append(f"{descricao}\n", style="not bold default dim")
-        tela.append("\n  Setas: escolher   Enter: confirmar   Esc: sair", style="not bold default dim")
+        tela.append(f"\n  Setas: escolher   Enter: confirmar   Esc: {esc}", style="not bold default dim")
         return tela
 
-    def _com_setas(self, pergunta, opcoes):
+    def _com_setas(self, pergunta, opcoes, esc="sair"):
         atual = 0
-        with Live(self._desenhar(pergunta, opcoes, atual), console=self.console, auto_refresh=False,
+        with Live(self._desenhar(pergunta, opcoes, atual, esc), console=self.console, auto_refresh=False,
                   transient=True) as live:
             while True:
                 tecla = ler_tecla()
@@ -87,7 +87,7 @@ class ConsoleMenu:
                     atual = (atual + 1) % len(opcoes)
                 elif tecla and tecla in "123456789" and int(tecla) <= len(opcoes):
                     atual = int(tecla) - 1
-                live.update(self._desenhar(pergunta, opcoes, atual), refresh=True)
+                live.update(self._desenhar(pergunta, opcoes, atual, esc), refresh=True)
         # O menu some da tela; fica só a escolha.
         self.console.print(Text.assemble((f"{pergunta} ", "bold"), (opcoes[atual][0], "cyan")))
         return atual
