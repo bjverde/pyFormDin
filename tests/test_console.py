@@ -21,13 +21,15 @@ def saida(cf):
     return cf.console.file.getvalue()
 
 
-def test_banner_aceita_nome_e_mantem_o_padrao():
+def test_banner_usa_o_nome_informado():
     cf = novo()
     cf.print_banner("1.0", "Descrição", "Autor", "link", nome="Outro")
     assert "Outro v1.0" in saida(cf) and "pyDefi" not in saida(cf)
-    cf = novo()
-    cf.print_banner("1.0", "Descrição", "Autor", "link")
-    assert "pyDefi v1.0" in saida(cf)
+
+
+def test_banner_exige_nome():
+    with pytest.raises(TypeError):
+        novo().print_banner("1.0", "Descrição", "Autor", "link")
 
 
 def test_titulo_em_uma_linha():

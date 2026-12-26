@@ -31,12 +31,12 @@ class ConsoleFormatter:
         else:
             os.system("clear")
 
-    def print_banner(self, versao, description, autor, link, nome="pyDefi"):
+    def print_banner(self, versao, description, autor, link, nome):
         """
         Exibe o cabeçalho completo do programa.
 
         Args:
-            nome (str, optional): Nome do programa. O padrão "pyDefi" existe só para não mudar quem já usa.
+            nome (str): Nome do programa, obrigatório.
         """
         content = Text()
         content.append(f"{nome} v{versao}\n", style="bold cyan")
