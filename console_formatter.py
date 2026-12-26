@@ -130,6 +130,15 @@ class ConsoleFormatter:
             return Text(f"+{texto}{sufixo}", style="bold green")
         return Text(f"{texto}{sufixo}", style="bold red")
 
+    def estilizado(self, texto, estilo):
+        """
+        Devolve um texto com estilo do rich (por exemplo "bold green"), pronto para tabelas e quadros.
+        Assim quem usa o pyFormDin não precisa importar o rich.
+
+        Exemplo: estilizado("sem dívida", "bold red")
+        """
+        return Text(str(texto), style=estilo or "")
+
     def _celula(self, valor):
         """Converte um valor em texto. Números seguem o formato brasileiro: 1234.5 vira 1.234,50."""
         if isinstance(valor, Text):
