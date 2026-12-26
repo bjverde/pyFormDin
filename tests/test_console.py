@@ -37,6 +37,17 @@ def test_estilizado_mantem_texto_e_estilo():
     assert (r.plain, str(r.style)) == ("sem dívida", "bold red")
 
 
+def test_mensagens_usam_o_console_da_instancia():
+    cf = novo()
+    cf.print_ok("Tudo certo")
+    cf.print_warning(["linha 1", "linha 2"])
+    cf.print_error("Falhou", showIcon=False)
+    cf.print_info("Info")
+    saida_texto = saida(cf)
+    assert "Tudo certo" in saida_texto and "linha 2" in saida_texto
+    assert "Falhou" in saida_texto and "Info" in saida_texto
+
+
 def test_titulo_em_uma_linha():
     cf = novo()
     cf.print_title("Programa", "detalhe", versao="2.0")
