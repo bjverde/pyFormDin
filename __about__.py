@@ -1,7 +1,7 @@
 # pyFormDin/__about__.py
 
 __name__ = "pyFormDin"
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __author__ = "Reinaldo Barreto Junior"
 __github__ = "https://github.com/bjverde/pyFormDin/"
 __license__ = "GPL v3"
